@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #13143a;
+  --color-ink-2: #1e1f4d;
+  --color-body: #3a3c5c;
+  --color-muted: #5a5c7a;
+  --color-subtle: #6b6d8a;
+  --color-ground: #e9eaf8;
+  --color-panel: #f6f6fd;
+  --color-panel-2: #fafaff;
+  --color-column: #efeffa;
+  --color-line: #ecedf8;
+  --color-line-2: #dcddee;
+  --color-line-3: #c9cae0;
+
+  --color-lime: #c6f062;
+  --color-lime-ring: #b5e34a;
+  --color-lime-soft: #eaf8c8;
+  --color-lime-ink: #3a6b12;
+  --color-lime-deep: #2f5a0c;
+
+  --color-crit: #f25c6e;
+  --color-crit-strong: #c8324a;
+  --color-crit-soft: #fde3e6;
+  --color-crit-ink: #b4233a;
+  --color-crit-deep: #8f1b2e;
+
+  --color-warn-soft: #fff1d6;
+  --color-warn-ink: #8a5a00;
+  --color-ok-soft: #ddf5ea;
+  --color-ok-ink: #1e6b48;
+
+  --color-violet: #a99cff;
+  --color-violet-soft: #ece6ff;
+  --color-link: #4b3fd1;
+  --color-link-hover: #2e2596;
+  --color-on-ink: #c9cae8;
+}
+
+@layer base {
+  body {
+    background: var(--color-ground);
+    color: var(--color-ink);
+  }
+
+  a {
+    color: inherit;
+  }
+
+  input[type="range"],
+  input[type="checkbox"] {
+    accent-color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+  }
+}
