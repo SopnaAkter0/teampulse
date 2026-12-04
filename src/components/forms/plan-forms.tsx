@@ -160,7 +160,7 @@ export function ProjectSettings({ projectId, name, startDate }: { projectId: str
   return (
     <details className="relative">
       <summary className={cx(btn.outline, "list-none [&::-webkit-details-marker]:hidden")}>Project settings</summary>
-      <div className="absolute right-0 z-20 mt-2 flex w-80 flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-[0_12px_30px_rgba(19,20,58,.14)]">
+      <div className="absolute left-0 z-20 mt-2 flex w-80 flex-col gap-4 rounded-2xl border border-line bg-white p-5 text-ink shadow-[0_12px_30px_rgba(19,20,58,.14)]">
         <form action={action} className="flex flex-col gap-3">
           <label className={field.label}>
             Project name

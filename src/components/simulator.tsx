@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { saveScenario } from "@/app/actions/projects";
 import { Gantt, GanttLegend } from "@/components/gantt";
-import { btn, Card, cx, DelayChip, field, FormError, SlackChip } from "@/components/ui";
+import { btn, Card, CardHead, cx, DelayChip, field, FormError, ProjectHero, SlackChip, StepLabel } from "@/components/ui";
 import {
   finishDate,
   formatLong,
@@ -20,6 +20,7 @@ const MAX_DELAY = 30;
 
 export function Simulator({
   projectId,
+  projectName,
   startDate,
   tasks,
   deps,
@@ -27,6 +28,7 @@ export function Simulator({
   initialName,
 }: {
   projectId: string;
+  projectName: string;
   startDate: string;
   tasks: EngineTask[];
   deps: EngineDependency[];
@@ -101,30 +103,33 @@ export function Simulator({
 
   return (
     <>
-      <div className="flex flex-wrap justify-end gap-2.5">
-        <button type="button" onClick={() => { setDelays({}); setResult(null); }} className={btn.outline}>
-          Reset
-        </button>
+      <div aria-live="polite">
+        <ProjectHero
+          crumb={<>Projects / {projectName}</>}
+          title="What if it slips?"
+          subtitle="Delay any task and watch the ripple. Nothing is saved until you save a scenario."
+          actions={
+            <button
+              type="button"
+              onClick={() => { setDelays({}); setResult(null); }}
+              disabled={activeDelays.length === 0}
+              className="inline-flex h-11 cursor-pointer items-center rounded-xl border border-white/20 bg-transparent px-5 text-sm font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Reset all delays
+            </button>
+          }
+          stats={[
+            { label: "Projected finish", value: formatLong(finish).split(", ")[1], unit: `baseline ${formatLong(finishDate(start, baseline.totalDays)).split(", ")[1]}`, tone: sim.deltaDays === 0 ? "white" : "crit" },
+            { label: "Deadline impact", value: sim.deltaDays === 0 ? "On time" : `+${sim.deltaDays}d`, unit: `${simulated.totalDays} working days`, tone: sim.deltaDays === 0 ? "lime" : "crit" },
+            { label: "Absorbed by slack", value: `${sim.absorbedDays}d`, unit: `of ${sim.totalDelay} delay days` },
+            { label: "Critical tasks", value: `${critCount}/${tasks.length}`, unit: sim.newlyCritical.length ? `${sim.newlyCritical.length} newly critical` : "same as baseline", tone: "white" },
+          ]}
+        />
       </div>
 
-      <section aria-label="Impact summary" aria-live="polite" className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5">
-        <SummaryCard label="Projected finish" value={formatLong(finish)} note={`Baseline ${formatLong(finishDate(start, baseline.totalDays))}`} />
-        <div className={cx("flex flex-col gap-1.5 rounded-[20px] px-5 py-[18px]", sim.deltaDays === 0 ? "bg-lime-soft text-lime-deep" : "bg-crit-soft text-crit-deep")}>
-          <span className="text-[13px]">Deadline impact</span>
-          <span className="text-3xl font-extrabold tracking-tight">{sim.deltaDays === 0 ? "On time" : `+${sim.deltaDays} days`}</span>
-          <span className="text-xs">{simulated.totalDays} working days</span>
-        </div>
-        <SummaryCard label="Absorbed by slack" value={`${sim.absorbedDays} days`} note={`of ${sim.totalDelay} delay days added`} />
-        <SummaryCard
-          label="Critical tasks"
-          value={`${critCount} of ${tasks.length}`}
-          note={sim.newlyCritical.length ? `Now critical: ${sim.newlyCritical.map((i) => names.get(i)).join(", ")}` : "Same critical path as baseline"}
-        />
-      </section>
-
       <div className="flex flex-wrap items-start gap-5">
-        <Card className="flex flex-[1_1_300px] flex-col gap-4 p-5">
-          <h2 className="m-0 text-lg font-bold">1. Pick a task</h2>
+        <Card className="flex flex-[1_1_320px] flex-col gap-4 lg:sticky lg:top-3.5">
+          <StepLabel n={1}>Pick a task</StepLabel>
           <div className="flex max-h-[420px] flex-col gap-1.5 overflow-y-auto">
             {baseline.order.map((id) => {
               const on = id === sel.id;
@@ -136,8 +141,8 @@ export function Simulator({
                   aria-pressed={on}
                   onClick={() => setSelected(id)}
                   className={cx(
-                    "flex min-h-11 cursor-pointer items-center justify-between gap-2.5 rounded-xl bg-white px-3 py-2 text-left text-sm text-ink",
-                    on ? "border-2 border-ink bg-[#F3FBDD]" : "border border-line hover:bg-panel-2",
+                    "flex min-h-11 cursor-pointer items-center justify-between gap-2.5 rounded-[14px] bg-white px-3 py-2 text-left text-sm text-ink transition-colors",
+                    on ? "border-2 border-ink bg-[#F3FBDD]" : "border border-line hover:border-line-2 hover:bg-panel-2",
                   )}
                 >
                   <span className="font-semibold">{names.get(id)}</span>
@@ -150,11 +155,11 @@ export function Simulator({
             })}
           </div>
 
-          <h2 className="m-0 mt-1.5 text-lg font-bold">2. Add a delay</h2>
-          <label className="flex flex-col gap-2.5 text-sm">
-            <span className="flex justify-between">
+          <div className="mt-1.5"><StepLabel n={2}>Add a delay</StepLabel></div>
+          <label className="flex flex-col gap-3 rounded-[18px] bg-panel-2 p-4 text-sm">
+            <span className="flex items-center justify-between gap-3">
               <span>Delay <b>{sel.name}</b> by</span>
-              <b className="text-lg">{selDelay} days</b>
+              <b className="rounded-lg bg-ink px-2.5 py-1 font-display text-base text-lime">+{selDelay}d</b>
             </span>
             <input
               type="range"
@@ -168,7 +173,7 @@ export function Simulator({
           </label>
           <p className={cx("m-0 rounded-[14px] px-3.5 py-3 text-[13px] leading-relaxed", explainClass)}>{explain.text}</p>
 
-          <h2 className="m-0 mt-1.5 text-lg font-bold">3. Save it</h2>
+          <div className="mt-1.5"><StepLabel n={3}>Save it</StepLabel></div>
           <label className={field.label}>
             Scenario name
             <input
@@ -194,24 +199,25 @@ export function Simulator({
         </Card>
 
         <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
-          <Card className="overflow-x-auto p-5">
-            <div className="flex min-w-[680px] flex-wrap items-center justify-between gap-2.5 pb-3">
-              <h2 className="m-0 text-lg font-bold">Simulated timeline</h2>
+          <Card className="flex flex-col gap-5">
+            <CardHead title="Simulated timeline" sub="Dashed outlines show the baseline; the selected task is highlighted">
               <GanttLegend baseline />
-            </div>
+            </CardHead>
+            <div className="overflow-x-auto">
             <Gantt rows={rows} schedule={simulated} baseline={baseline} start={start} showSlack={false} labelWidth={150} rowHeight={46} />
+            </div>
           </Card>
 
-          <Card className="flex flex-col gap-3 p-5">
-            <h2 className="m-0 text-lg font-bold">Ripple effect</h2>
+          <Card className="flex flex-col gap-4">
+            <CardHead title="Ripple effect" sub="Downstream tasks that move because of your delays" />
             {sim.shifts.length === 0 ? (
-              <p className="m-0 text-sm text-muted">No task has moved yet. Add a delay to see which downstream tasks shift.</p>
+              <p className="m-0 rounded-[16px] border border-dashed border-line-3 px-4 py-6 text-center text-sm text-muted">No task has moved yet. Add a delay to see which downstream tasks shift.</p>
             ) : (
               <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2.5">
                 {sim.shifts.map((s) => {
                   const t = simulated.tasks[s.id];
                   return (
-                    <div key={s.id} className="flex items-center justify-between gap-2 rounded-[14px] bg-panel-2 px-3.5 py-3">
+                    <div key={s.id} className="flex items-center justify-between gap-2 rounded-[16px] border border-line bg-panel-2 px-4 py-3">
                       <div className="flex min-w-0 flex-col gap-0.5">
                         <span className="truncate text-sm font-semibold">{names.get(s.id)}</span>
                         <span className="text-xs text-muted">now {formatRange(start, t.es, t.ef)}</span>
@@ -226,15 +232,5 @@ export function Simulator({
         </div>
       </div>
     </>
-  );
-}
-
-function SummaryCard({ label, value, note }: { label: string; value: string; note: string }) {
-  return (
-    <div className="flex flex-col gap-1.5 rounded-[20px] border border-line bg-white px-5 py-[18px]">
-      <span className="text-[13px] text-muted">{label}</span>
-      <span className="text-3xl font-extrabold tracking-tight">{value}</span>
-      <span className="text-xs text-muted">{note}</span>
-    </div>
   );
 }

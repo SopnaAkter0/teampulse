@@ -30,7 +30,7 @@ export function Sidebar({
   ];
 
   return (
-    <aside className="flex w-full flex-col gap-7 border-b border-[#E4E5F4] bg-panel-2 px-[18px] py-7 md:w-[232px] md:shrink-0 md:border-r md:border-b-0">
+    <aside className="flex w-full flex-col gap-7 rounded-[28px] bg-panel px-[18px] py-6 md:sticky md:top-3.5 md:h-[calc(100vh-28px)] md:w-[248px] md:shrink-0 md:overflow-y-auto">
       <div className="px-2">
         <Logo href="/dashboard" />
       </div>
@@ -41,8 +41,8 @@ export function Sidebar({
             href={href}
             aria-current={active ? "page" : undefined}
             className={cx(
-              "flex items-center gap-3 rounded-xl px-3.5 py-[11px] text-sm no-underline",
-              active ? "bg-lime font-semibold text-ink" : "font-medium text-body hover:bg-[#EEEFFB]",
+              "flex items-center gap-3 rounded-xl px-3.5 py-[11px] text-sm no-underline transition-colors",
+              active ? "bg-ink font-semibold text-white [&_svg]:text-lime" : "font-medium text-body hover:bg-white hover:text-ink",
             )}
           >
             <Icon />
@@ -52,9 +52,9 @@ export function Sidebar({
       </nav>
       <div className="hidden grow md:block" />
       {milestone && (
-        <div className="hidden flex-col gap-2.5 rounded-[18px] bg-ink p-[18px] text-white md:flex">
+        <div className="tp-dots hidden flex-col gap-2.5 rounded-[20px] bg-ink p-[18px] text-white md:flex">
           <span className="text-[13px] text-on-ink">Next milestone</span>
-          <span className="text-base font-bold">{milestone.label}</span>
+          <span className="font-display text-lg leading-tight font-bold tracking-[-0.02em]">{milestone.label}</span>
           <span className="text-[13px] font-semibold text-lime">
             {milestone.date} · {milestone.project}
           </span>
@@ -63,7 +63,7 @@ export function Sidebar({
       <form action={signOut}>
         <button
           type="submit"
-          className="flex w-full cursor-pointer items-center gap-3 rounded-xl border-0 bg-transparent px-3.5 py-2.5 text-sm text-body hover:bg-[#EEEFFB]"
+          className="flex w-full cursor-pointer items-center gap-3 rounded-xl border-0 bg-transparent px-3.5 py-2.5 text-sm text-body hover:bg-white"
         >
           <LogoutIcon />
           Sign out

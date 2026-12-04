@@ -34,11 +34,11 @@ export function Gantt({
 
   return (
     <div className="flex min-w-[680px] flex-col">
-      <div className="grid gap-4 border-b border-line pb-2.5" style={grid}>
-        <span className="text-xs font-semibold text-muted">Task</span>
+      <div className="grid gap-4 rounded-xl bg-panel-2 px-3 py-2.5" style={grid}>
+        <span className="text-[10px] font-bold tracking-[0.06em] text-subtle uppercase">Task</span>
         <div className="relative h-[18px]">
           {weeks.map((w) => (
-            <span key={w} className="absolute whitespace-nowrap text-xs text-muted" style={{ left: pct(w) }}>
+            <span key={w} className="absolute whitespace-nowrap text-[10px] font-bold tracking-[0.06em] text-subtle uppercase" style={{ left: pct(w) }}>
               {formatShort(workingDayDate(start, w))}
             </span>
           ))}
@@ -50,14 +50,14 @@ export function Gantt({
         if (!t) return null;
         const shift = b ? t.ef - b.ef : 0;
         return (
-          <div key={row.id} className="grid items-center gap-4 border-b border-[#F3F3FA]" style={{ ...grid, height: rowHeight }}>
+          <div key={row.id} className={cx("grid items-center gap-4 rounded-xl px-3 transition-colors hover:bg-panel-2", row.highlight && "bg-[#F3FBDD] hover:bg-[#F3FBDD]")} style={{ ...grid, height: rowHeight }}>
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className={cx("truncate text-sm", row.highlight ? "font-bold" : "font-semibold")}>{row.name}</span>
               {row.meta && <span className="truncate text-xs text-muted">{row.meta}</span>}
             </div>
             <div className="relative" style={{ height: rowHeight }}>
               {weeks.map((w) => (
-                <span key={w} className="absolute inset-y-0 w-px bg-[#F0F0F8]" style={{ left: pct(w) }} />
+                <span key={w} className="absolute inset-y-0 w-px bg-line" style={{ left: pct(w) }} />
               ))}
               {b && (
                 <span
@@ -68,7 +68,7 @@ export function Gantt({
               )}
               {showSlack && t.slack > 0 && (
                 <span
-                  className="absolute rounded-r-lg border border-l-0 border-dashed border-[#7BA62A] bg-[#E3F5B0]"
+                  className="tp-slack absolute rounded-r-lg"
                   style={{ top: rowHeight / 2 - 10, height: 20, left: pct(t.ef), width: pct(t.slack) }}
                   title={`${t.slack} days of slack`}
                 />
@@ -76,7 +76,7 @@ export function Gantt({
               <span
                 className={cx(
                   "absolute rounded-lg transition-[left,width] duration-300",
-                  t.critical ? "bg-crit" : "bg-violet",
+                  t.critical ? "bg-gradient-to-r from-crit to-[#F47A88]" : "bg-gradient-to-r from-violet to-[#BDB3FF]",
                   row.highlight && "shadow-[0_0_0_2px_#fff,0_0_0_4px_#13143A]",
                 )}
                 style={{
@@ -89,8 +89,8 @@ export function Gantt({
               />
               {shift > 0 && (
                 <span
-                  className="absolute whitespace-nowrap text-xs font-bold text-crit-ink"
-                  style={{ top: rowHeight / 2 - 9, left: `calc(${pct(t.ef)} + 6px)` }}
+                  className="absolute rounded-md bg-crit-soft px-1.5 py-px text-[11px] font-bold whitespace-nowrap text-crit-ink"
+                  style={{ top: rowHeight / 2 - 10, left: `calc(${pct(t.ef)} + 6px)` }}
                 >
                   +{shift}d
                 </span>
@@ -105,7 +105,7 @@ export function Gantt({
 
 export function GanttLegend({ baseline }: { baseline?: boolean }) {
   return (
-    <div className="flex flex-wrap gap-4 text-[13px] text-body">
+    <div className="flex flex-wrap gap-4 rounded-xl bg-panel-2 px-3.5 py-2 text-xs font-medium text-body">
       {baseline && (
         <span className="flex items-center gap-2">
           <span className="h-2.5 w-5 rounded border-[1.5px] border-dashed border-[#8B8DA8]" />
@@ -122,7 +122,7 @@ export function GanttLegend({ baseline }: { baseline?: boolean }) {
       </span>
       {!baseline && (
         <span className="flex items-center gap-2">
-          <span className="h-2.5 w-5 rounded border border-dashed border-[#7BA62A] bg-[#E3F5B0]" />
+          <span className="tp-slack h-2.5 w-5 rounded" />
           Slack
         </span>
       )}

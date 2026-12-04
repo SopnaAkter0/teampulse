@@ -1,7 +1,8 @@
 import { deleteTask, removeDependency } from "@/app/actions/projects";
 import { AddDependencyForm, AddTaskForm, EditTaskForm, ProjectSettings } from "@/components/forms/plan-forms";
-import { MoreIcon, PlusIcon, TrashIcon, XIcon } from "@/components/icons";
-import { EmptyState, PageHeader, SlackChip, TeamTag } from "@/components/ui";
+import { MoreIcon, PlusIcon, SimulatorIcon, TrashIcon, XIcon } from "@/components/icons";
+import Link from "next/link";
+import { cx, EmptyState, ProjectHero, SlackChip, TeamTag } from "@/components/ui";
 import { getProject, requireUser, toEngine } from "@/lib/dal";
 import { computeSchedule, finishDate, formatLong, formatRange, toDateInput } from "@/lib/engine";
 
@@ -25,33 +26,29 @@ export default async function PlanPage({ params }: PageProps<"/projects/[id]">) 
 
   return (
     <>
-      <PageHeader
-        eyebrow={`Projects / ${project.name}`}
+      <ProjectHero
+        crumb={<>Projects / {project.name}</>}
         title="Plan the work. Wire the order."
         subtitle="Tasks are grouped by dependency level: each column can start only after the one before it."
         actions={
-          <ProjectSettings
-            projectId={project.id}
-            name={project.name}
-            startDate={toDateInput(project.startDate)}
-          />
+          <>
+            <ProjectSettings projectId={project.id} name={project.name} startDate={toDateInput(project.startDate)} />
+            {tasks.length > 0 && (
+              <Link href={`/projects/${project.id}/simulator`} className="inline-flex h-11 items-center gap-2 rounded-xl bg-lime px-5 text-sm font-bold text-ink no-underline transition hover:-translate-y-0.5">
+                <SimulatorIcon size={16} /> Run what-if
+              </Link>
+            )}
+          </>
         }
+        stats={[
+          { label: "Tasks", value: tasks.length, unit: `${levelCount} levels` },
+          { label: "Dependencies", value: deps.length, unit: "links" },
+          { label: "Start", value: formatLong(project.startDate).split(", ")[1] ?? formatLong(project.startDate), unit: formatLong(project.startDate).split(", ")[0], tone: "white" },
+          tasks.length > 0
+            ? { label: "Finish", value: formatLong(finishDate(project.startDate, schedule.totalDays)).split(", ")[1], unit: `${schedule.totalDays} working days` }
+            : { label: "Finish", value: "—", unit: "add tasks", tone: "white" },
+        ]}
       />
-
-      <div className="flex flex-wrap gap-2.5 text-[13px]">
-        <span className="rounded-xl border border-line bg-white px-3.5 py-2"><b>{tasks.length}</b> tasks</span>
-        <span className="rounded-xl border border-line bg-white px-3.5 py-2"><b>{deps.length}</b> dependencies</span>
-        <span className="rounded-xl border border-line bg-white px-3.5 py-2">Start <b>{formatLong(project.startDate)}</b></span>
-        {tasks.length > 0 && (
-          <span className="rounded-xl bg-ink px-3.5 py-2 text-white">
-            Finish <b className="text-lime">{formatLong(finishDate(project.startDate, schedule.totalDays))}</b> · {schedule.totalDays} working days
-          </span>
-        )}
-        <span className="flex items-center gap-2 px-1 py-2 text-muted">
-          <span className="h-3 w-3 rounded bg-crit" />
-          Critical path
-        </span>
-      </div>
 
       <div className="flex flex-wrap items-start gap-5">
         <div className="min-w-0 flex-[999_1_640px] overflow-x-auto pb-2">
@@ -65,10 +62,13 @@ export default async function PlanPage({ params }: PageProps<"/projects/[id]">) 
               style={{ gridTemplateColumns: `repeat(${levels.length}, minmax(200px, 1fr))`, minWidth: levels.length * 214 }}
             >
               {levels.map((col, i) => (
-                <section key={i} aria-label={`Level ${i + 1}`} className="flex flex-col gap-3 rounded-[20px] bg-column p-3.5">
-                  <div className="flex items-center justify-between px-1 pt-1">
-                    <span className="text-[15px] font-bold">Level {i + 1}</span>
-                    <span className="rounded-lg bg-white px-2 py-0.5 text-xs font-semibold">{col.length}</span>
+                <section key={i} aria-label={`Level ${i + 1}`} className="flex flex-col gap-3 rounded-[22px] border border-line bg-white/60 p-3">
+                  <div className="flex items-center justify-between gap-2 px-1 pt-1">
+                    <span className="flex items-center gap-2 font-display text-[15px] font-bold tracking-[-0.01em]">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ink font-sans text-xs font-bold text-lime">{i + 1}</span>
+                      Level {i + 1}
+                    </span>
+                    <span className="rounded-full bg-panel px-2.5 py-0.5 text-xs font-semibold text-body">{col.length} {col.length === 1 ? "task" : "tasks"}</span>
                   </div>
                   {col.map((task) => {
                     const s = schedule.tasks[task.id];
@@ -76,9 +76,12 @@ export default async function PlanPage({ params }: PageProps<"/projects/[id]">) 
                     return (
                       <article
                         key={task.id}
-                        className="flex flex-col gap-2.5 rounded-2xl border border-line bg-white p-3.5"
-                        style={{ boxShadow: s.critical ? "inset 3px 0 0 #F25C6E" : undefined }}
+                        className={cx(
+                          "relative flex flex-col gap-2.5 overflow-visible rounded-[18px] border bg-white p-4 pt-[18px] transition hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-16px_rgba(19,20,58,.25)]",
+                          s.critical ? "border-crit/30" : "border-line",
+                        )}
                       >
+                        <span aria-hidden="true" className={cx("absolute inset-x-4 top-0 h-[3px] rounded-b-full", s.critical ? "bg-crit" : "bg-violet")} />
                         <div className="flex items-start justify-between gap-2">
                           <h3 className="m-0 text-sm font-semibold leading-snug">{task.name}</h3>
                           <details className="relative">
@@ -103,8 +106,9 @@ export default async function PlanPage({ params }: PageProps<"/projects/[id]">) 
                           <TeamTag team={task.team} />
                           <SlackChip slack={s.slack} />
                         </div>
-                        <span className="text-xs text-muted">
-                          {task.duration}d · {formatRange(project.startDate, s.es, s.ef)}
+                        <span className="flex items-center justify-between text-xs text-muted">
+                          <span>{formatRange(project.startDate, s.es, s.ef)}</span>
+                          <b className="font-display text-sm text-ink">{task.duration}d</b>
                         </span>
                         <div className="flex flex-wrap items-center gap-1.5 border-t border-dashed border-[#E4E5F4] pt-2 text-xs text-muted">
                           {incoming.length === 0 ? (
@@ -136,17 +140,17 @@ export default async function PlanPage({ params }: PageProps<"/projects/[id]">) 
           )}
         </div>
 
-        <div className="flex flex-[1_1_300px] flex-col gap-5">
-          <section aria-labelledby="add-task" className="flex flex-col gap-4 rounded-[22px] border border-line bg-white p-[22px]">
-            <h2 id="add-task" className="m-0 flex items-center gap-2 text-lg font-bold">
-              <PlusIcon size={16} />
+        <div className="flex flex-[1_1_300px] flex-col gap-5 lg:sticky lg:top-3.5">
+          <section aria-labelledby="add-task" className="flex flex-col gap-4 rounded-[24px] border border-line bg-white p-6">
+            <h2 id="add-task" className="m-0 flex items-center gap-2.5 font-display text-xl font-bold tracking-[-0.02em]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-lime text-ink"><PlusIcon size={16} /></span>
               Add task
             </h2>
             <AddTaskForm projectId={project.id} tasks={taskOptions} />
           </section>
           {tasks.length >= 2 && (
-            <section aria-labelledby="add-link" className="flex flex-col gap-4 rounded-[22px] border border-line bg-white p-[22px]">
-              <h2 id="add-link" className="m-0 text-lg font-bold">Link two tasks</h2>
+            <section aria-labelledby="add-link" className="flex flex-col gap-4 rounded-[24px] border border-line bg-white p-6">
+              <h2 id="add-link" className="m-0 font-display text-xl font-bold tracking-[-0.02em]">Link two tasks</h2>
               <AddDependencyForm projectId={project.id} tasks={taskOptions} />
             </section>
           )}

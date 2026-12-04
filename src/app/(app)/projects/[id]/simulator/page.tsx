@@ -1,5 +1,5 @@
 import { Simulator } from "@/components/simulator";
-import { EmptyState, PageHeader } from "@/components/ui";
+import { EmptyState, ProjectHero } from "@/components/ui";
 import { getProject, requireUser, scenarioDelays, toEngine } from "@/lib/dal";
 import { toDateInput } from "@/lib/engine";
 
@@ -18,18 +18,17 @@ export default async function SimulatorPage({ params, searchParams }: PageProps<
 
   return (
     <>
-      <PageHeader
-        eyebrow={`Projects / ${project.name}`}
-        title="What if it slips?"
-        subtitle="Delay any task and watch the ripple. Nothing is saved until you save a scenario."
-      />
       {tasks.length === 0 ? (
+        <>
+        <ProjectHero crumb={<>Projects / {project.name}</>} title="What if it slips?" subtitle="Delay any task and watch the ripple. Nothing is saved until you save a scenario." />
         <EmptyState title="Add tasks first">
           <p className="m-0 text-sm text-muted">The simulator needs a plan to work with.</p>
         </EmptyState>
+        </>
       ) : (
         <Simulator
           projectId={project.id}
+          projectName={project.name}
           startDate={toDateInput(project.startDate)}
           tasks={tasks}
           deps={deps}

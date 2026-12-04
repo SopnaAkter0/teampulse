@@ -26,7 +26,7 @@ export function Logo({ href = "/" }: { href?: string }) {
   return (
     <Link href={href} className="flex items-center gap-3 text-ink no-underline">
       <LogoMark />
-      <span className="text-lg font-extrabold tracking-tight">TeamPulse</span>
+      <span className="font-display text-xl font-bold tracking-[-0.02em]">TeamPulse</span>
     </Link>
   );
 }
@@ -92,7 +92,7 @@ export function ProgressRing({ percent, label, tone = "lime" }: { percent: numbe
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-[19px] font-extrabold">{Math.round(percent)}%</span>
+        <span className="font-display text-[19px] font-bold">{Math.round(percent)}%</span>
         <span className="text-[10px] text-muted">{label}</span>
       </div>
     </div>
@@ -100,7 +100,77 @@ export function ProgressRing({ percent, label, tone = "lime" }: { percent: numbe
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("rounded-[22px] border border-line bg-white p-6", className)}>{children}</div>;
+  return <div className={cx("rounded-[24px] border border-line bg-white p-6", className)}>{children}</div>;
+}
+
+/** Heading row inside a card: display-font title, optional subtitle and actions. */
+export function CardHead({ id, title, sub, children }: { id?: string; title: ReactNode; sub?: ReactNode; children?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-1">
+        <h2 id={id} className="m-0 font-display text-xl font-bold tracking-[-0.02em]">{title}</h2>
+        {sub && <span className="text-[13px] text-muted">{sub}</span>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** Numbered step label used in multi-step panels. */
+export function StepLabel({ n, children }: { n: number; children: ReactNode }) {
+  return (
+    <h2 className="m-0 flex items-center gap-2.5 font-display text-lg font-bold tracking-[-0.02em]">
+      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ink font-sans text-[13px] font-bold text-lime">{n}</span>
+      {children}
+    </h2>
+  );
+}
+
+export interface HeroStat {
+  label: string;
+  value: ReactNode;
+  unit?: ReactNode;
+  tone?: "lime" | "crit" | "white";
+}
+
+/** Dark banner at the top of each project page. */
+export function ProjectHero({
+  crumb,
+  title,
+  subtitle,
+  stats,
+  actions,
+}: {
+  crumb: ReactNode;
+  title: ReactNode;
+  subtitle?: ReactNode;
+  stats?: HeroStat[];
+  actions?: ReactNode;
+}) {
+  const tone = { lime: "text-lime", crit: "text-[#FF8A98]", white: "text-white" };
+  return (
+    <section className="tp-dots flex flex-wrap gap-7 rounded-[28px] bg-ink p-7 text-white md:p-9">
+      <div className="flex flex-[1_1_340px] flex-col gap-4">
+        <span className="self-start rounded-full bg-white/10 px-3 py-[5px] text-[13px] font-bold text-lime">{crumb}</span>
+        <h1 className="m-0 font-display text-[34px] leading-[1.02] font-bold tracking-[-0.04em] md:text-[46px]">{title}</h1>
+        {subtitle && <p className="m-0 max-w-[560px] text-[15px] leading-relaxed text-on-ink">{subtitle}</p>}
+        {actions && <div className="mt-auto flex flex-wrap gap-2.5 pt-1">{actions}</div>}
+      </div>
+      {stats && stats.length > 0 && (
+        <dl className="m-0 grid flex-[1_1_420px] grid-cols-2 content-center gap-3">
+          {stats.map((s) => (
+            <div key={s.label} className="flex min-w-0 flex-col gap-1 rounded-[18px] border border-white/10 bg-white/5 p-4 md:p-5">
+              <dt className="text-[13px] text-on-ink">{s.label}</dt>
+              <dd className="m-0 flex flex-wrap items-baseline gap-x-2">
+                <span className={cx("font-display text-[28px] leading-tight font-bold tracking-[-0.03em] md:text-[34px]", tone[s.tone ?? "lime"])}>{s.value}</span>
+                {s.unit && <span className="text-[13px] text-on-ink">{s.unit}</span>}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </section>
+  );
 }
 
 export function PageHeader({
@@ -118,7 +188,7 @@ export function PageHeader({
     <header className="flex flex-wrap items-end justify-between gap-5">
       <div className="flex flex-col gap-2">
         {eyebrow && <span className="text-sm text-muted">{eyebrow}</span>}
-        <h1 className="m-0 text-4xl font-extrabold leading-[1.05] tracking-[-0.035em] md:text-[44px]">{title}</h1>
+        <h1 className="m-0 font-display text-4xl font-bold leading-[1.02] tracking-[-0.04em] md:text-[46px]">{title}</h1>
         {subtitle && <p className="m-0 text-base text-muted">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2.5">{actions}</div>}
@@ -162,8 +232,8 @@ export function FormError({ message }: { message?: string }) {
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-[22px] border border-dashed border-line-3 bg-panel-2 px-6 py-12 text-center">
-      <span className="text-lg font-bold">{title}</span>
+    <div className="flex flex-col items-center gap-3 rounded-[24px] border border-dashed border-line-3 bg-white px-6 py-14 text-center">
+      <span className="font-display text-xl font-bold tracking-[-0.02em]">{title}</span>
       {children}
     </div>
   );
