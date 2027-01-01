@@ -2,12 +2,14 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRightIcon, CalendarIcon, PlanIcon, ScenariosIcon, SimulatorIcon, TimelineIcon, WarningIcon } from "@/components/icons";
 import { LandingTimeline } from "@/components/landing-timeline";
+import { Reviews } from "@/components/reviews";
 import { cx, LogoMark } from "@/components/ui";
 
 const nav = [
   ["#features", "Features"],
   ["#how", "How it works"],
   ["#simulator", "Simulator"],
+  ["#reviews", "Reviews"],
   ["#faq", "FAQ"],
 ] as const;
 
@@ -249,6 +251,17 @@ export default function LandingPage() {
               <span className="text-sm leading-normal text-on-ink">Every change recalculates the whole plan while you drag.</span>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Reviews */}
+      <section id="reviews" aria-labelledby="reviews-title" className={cx(section, "scroll-mt-24 bg-white")}>
+        <div className={cx(inner, "flex flex-col gap-12")}>
+          <div className="flex max-w-[720px] flex-col gap-4">
+            <span className={cx(pill, "bg-lime-soft text-lime-ink")}>Reviews</span>
+            <h2 id="reviews-title" className={h2}>What people say about it.</h2>
+          </div>
+          <Reviews />
         </div>
       </section>
 

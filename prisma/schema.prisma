@@ -16,6 +16,7 @@ model User {
   workspace    String
   createdAt    DateTime  @default(now())
   projects     Project[]
+  review       Review?
 }
 
 model Project {
@@ -88,4 +89,20 @@ model ScenarioDelay {
   task       Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
   @@id([scenarioId, taskId])
+}
+
+// Public reviews on the landing page, from signed-in users (one each) or guests (userId is null)
+model Review {
+  id        String   @id @default(cuid())
+  userId    String?  @unique
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  rating    Int
+  body      String
+  ipHash    String? // guests only: keyed hash for the hourly limit, never the address itself
+  hidden    Boolean  @default(false) // set to true in Prisma Studio to take a review off the page
+  createdAt DateTime @default(now())
+
+  @@index([hidden, createdAt])
+  @@index([ipHash, createdAt])
 }

@@ -1,0 +1,62 @@
+erDiagram
+    User ||--o{ Project : owns
+    User |o--o| Review : writes
+    Project ||--o{ Task : contains
+    Project ||--o{ Dependency : contains
+    Project ||--o{ Scenario : contains
+    Task ||--o{ Dependency : "predecessor of"
+    Task ||--o{ Dependency : "successor of"
+    Scenario ||--o{ ScenarioDelay : has
+    Task ||--o{ ScenarioDelay : "delayed in"
+
+    User {
+        text id PK
+        text name
+        text email UK
+        text passwordHash
+        text workspace
+        timestamp createdAt
+    }
+    Review {
+        text id PK
+        text userId FK,UK "null for guests"
+        text name
+        int rating
+        text body
+        text ipHash "guests only"
+        boolean hidden
+        timestamp createdAt
+    }
+    Project {
+        text id PK
+        text ownerId FK
+        text name
+        date startDate
+        timestamp createdAt
+    }
+    Task {
+        text id PK
+        text projectId FK
+        text name
+        text team "default General"
+        int duration "working days"
+        Uncertainty uncertainty "LOW, MEDIUM, HIGH"
+        timestamp createdAt
+    }
+    Dependency {
+        text id PK
+        text projectId FK
+        text predecessorId FK "unique with successorId"
+        text successorId FK
+    }
+    Scenario {
+        text id PK
+        text projectId FK
+        text name
+        timestamp createdAt
+    }
+    ScenarioDelay {
+        text scenarioId PK, FK
+        text taskId PK, FK
+        int delayDays
+    }
