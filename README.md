@@ -11,6 +11,7 @@ Plan tasks, wire their dependencies, see the critical path, and simulate delays 
 - **Timeline:** working-day Gantt (weekends skipped) with critical tasks, slack tails, and the full CPM table (early/late start/finish, slack).
 - **What-if simulator:** delay any task and see the new finish date, how much slack absorbed, which tasks moved and which became critical. Save as a scenario.
 - **Scenarios:** compare saved scenarios side by side, with a finish-shift heatmap. Scenarios store only their delays, so they stay valid when the plan changes.
+- **Live reviews:** anyone can rate and review TeamPulse on the landing page, with or without an account. New reviews appear for other visitors within about 5 seconds. To take one down, set `hidden` to true in `npm run db:studio`.
 - **Risk scores:** explainable 0–100 score per task from slack (40%), downstream share (30%) and estimate uncertainty (30%).
 
 ## Getting started
@@ -43,6 +44,7 @@ Plan tasks, wire their dependencies, see the critical path, and simulate delays 
 
    ```bash
    npm run db:push
+   npm run db:checks
    npm run db:seed
    ```
 
@@ -66,6 +68,7 @@ Plan tasks, wire their dependencies, see the critical path, and simulate delays 
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint |
 | `npm run db:push` | Sync the Prisma schema to the database |
+| `npm run db:checks` | Add the CHECK constraints in `prisma/check-constraints.sql` |
 | `npm run db:migrate` | Create a migration (use this once you deploy) |
 | `npm run db:seed` | Seed the demo account |
 | `npm run db:studio` | Browse data in Prisma Studio |
@@ -74,7 +77,7 @@ Plan tasks, wire their dependencies, see the critical path, and simulate delays 
 
 ```
 prisma/
-  schema.prisma          User, Project, Task, Dependency, Scenario, ScenarioDelay
+  schema.prisma          User, Project, Task, Dependency, Scenario, ScenarioDelay, Review
   seed.ts                demo account
 src/
   lib/engine/            pure scheduling engine (no I/O), shared by server and browser
@@ -85,7 +88,7 @@ src/
     engine.test.ts       unit tests
   lib/dal.ts             data access + auth guard (requireUser, getProject)
   lib/session.ts         signed session cookie
-  app/actions/           server actions (auth, projects/tasks/dependencies/scenarios)
+  app/actions/           server actions (auth, projects/tasks/dependencies/scenarios, reviews)
   app/(auth)/            sign in, sign up, reset password
   app/(app)/             dashboard and project pages (plan, timeline, simulator, scenarios)
   app/page.tsx           landing page
